@@ -628,6 +628,9 @@
 .cp-ans-toggle { background: #0f172a; color: #93c5fd; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; width: 100%; text-align: left; }
 .cp-ans-body { display: none; margin-top: 8px; padding: 10px 12px; background: #0f172a; border-left: 3px solid #3b82f6; border-radius: 8px; font-size: 13px; color: #e2e8f0; line-height: 1.65; white-space: pre-line; }
 .cp-ans-body.open { display: block; }
+.cp-input { width: 100%; box-sizing: border-box; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.6; font-family: inherit; resize: vertical; outline: none; }
+.cp-input:focus { border-color: #3b82f6; }
+.cp-input::placeholder { color: #64748b; }
 
   /* ── 거시경제학: 서비스문제 빈칸 채우기 ── */
   .cl-hero {
@@ -3241,6 +3244,7 @@ function renderCustomPanel(mode) {
       tb.innerHTML = `
         <button class="cp-btn primary" id="cpRand6">🎲 랜덤 6문제 뽑기</button>
         <button class="cp-btn" id="cpRand12">🔀 12문제 순서 섞기</button>
+        <button class="cp-btn" id="cpClearDrafts">🧹 답안 지우기</button>
         <span class="cp-stat">암기 ${done} / 12</span>
       `;
     } else {
@@ -3255,24 +3259,45 @@ function renderCustomPanel(mode) {
       const m = isMemo("intl_" + item.no);
       const card = document.createElement("div");
       card.className = "cp-card" + (m ? " memorized" : "");
-      card.innerHTML = `
-        <div class="cp-head">
-          <span class="cp-tag">${mode === "random" ? `출제 #${idx + 1} · ` : ""}${item.ch} · ${item.no}번</span>
-          <button class="cp-memo-btn ${m ? "on" : ""}">${m ? "✅ 암기완료" : "암기 체크"}</button>
-        </div>
-        <div class="cp-q">${item.q}</div>
-        <button class="cp-ans-toggle">▼ 모범답안 보기</button>
-        <div class="cp-ans-body">${item.a}</div>
-      `;
+      if (mode === "random") {
+        const draftKey = "intl_draft_" + item.no;
+        card.innerHTML = `
+          <div class="cp-head">
+            <span class="cp-tag">출제 #${idx + 1} · ${item.ch} · ${item.no}번</span>
+            <button class="cp-memo-btn ${m ? "on" : ""}">${m ? "✅ 암기완료" : "암기 체크"}</button>
+          </div>
+          <div class="cp-q">${item.q}</div>
+          <textarea class="cp-input" rows="5" placeholder="외운 내용을 직접 적어 보세요..."></textarea>
+        `;
+        const ta = card.querySelector(".cp-input");
+        ta.value = sessionStorage.getItem(draftKey) || "";
+        ta.addEventListener("input", () => {
+          sessionStorage.setItem(draftKey, ta.value);
+        });
+      } else {
+        card.innerHTML = `
+          <div class="cp-head">
+            <span class="cp-tag">${item.ch} · ${item.no}번</span>
+            <button class="cp-memo-btn ${m ? "on" : ""}">${m ? "✅ 암기완료" : "암기 체크"}</button>
+          </div>
+          <div class="cp-q">${item.q}</div>
+          <button class="cp-ans-toggle">▼ 모범답안 보기</button>
+          <div class="cp-ans-body">${item.a}</div>
+        `;
+        const tbtn = card.querySelector(".cp-ans-toggle");
+        const tbody = card.querySelector(".cp-ans-body");
+        tbtn.addEventListener("click", () => { tbody.classList.toggle("open"); tbtn.textContent = tbody.classList.contains("open") ? "▲ 모범답안 숨기기" : "▼ 모범답안 보기"; });
+      }
       card.querySelector(".cp-memo-btn").addEventListener("click", () => { toggleMemo("intl_" + item.no); render(); });
-      const tbtn = card.querySelector(".cp-ans-toggle");
-      const tbody = card.querySelector(".cp-ans-body");
-      tbtn.addEventListener("click", () => { tbody.classList.toggle("open"); tbtn.textContent = tbody.classList.contains("open") ? "▲ 모범답안 숨기기" : "▼ 모범답안 보기"; });
       cp.appendChild(card);
     });
     if (mode === "random") {
       cp.querySelector("#cpRand6").addEventListener("click", () => { pickIntlRandom(6); render(); });
       cp.querySelector("#cpRand12").addEventListener("click", () => { pickIntlRandom(12); render(); });
+      cp.querySelector("#cpClearDrafts").addEventListener("click", () => {
+        INTL_TWELVE.forEach(x => sessionStorage.removeItem("intl_draft_" + x.no));
+        render();
+      });
     } else {
       cp.querySelector("#cpToggleAll").addEventListener("click", () => {
         allOpen = !allOpen;
