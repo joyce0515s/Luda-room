@@ -3260,9 +3260,7 @@ function renderCustomPanel(mode) {
           <span class="cp-tag">${mode === "random" ? `출제 #${idx + 1} · ` : ""}${item.ch} · ${item.no}번</span>
           <button class="cp-memo-btn ${m ? "on" : ""}">${m ? "✅ 암기완료" : "암기 체크"}</button>
         </div>
-        <div class="cp-title">${item.title}</div>
         <div class="cp-q">${item.q}</div>
-        <div class="cp-kw">🔑 핵심 키워드: ${item.kw}</div>
         <button class="cp-ans-toggle">▼ 모범답안 보기</button>
         <div class="cp-ans-body">${item.a}</div>
       `;
