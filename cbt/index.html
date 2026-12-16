@@ -3248,15 +3248,15 @@ function renderCustomPanel(mode) {
   }
 
   if (activeSubj === "intl_trade" && (mode === "random" || mode === "all")) {
-    if (mode === "random" && !intlRandList) pickIntlRandom(6);
+    if (mode === "random" && !intlRandList) pickIntlRandom(12);
     const list = mode === "random" ? intlRandList : INTL_TWELVE;
     const done = INTL_TWELVE.filter(x => isMemo("intl_" + x.no)).length;
     const tb = document.createElement("div");
     tb.className = "cp-toolbar";
     if (mode === "random") {
       tb.innerHTML = `
-        <button class="cp-btn primary" id="cpRand6">🎲 랜덤 6문제 뽑기</button>
-        <button class="cp-btn" id="cpRand12">🔀 12문제 순서 섞기</button>
+        <button class="cp-btn primary" id="cpRand12">🔀 12문제 랜덤 섞기</button>
+        <button class="cp-btn" id="cpRand6">🎲 6문제만 뽑기</button>
         <button class="cp-btn" id="cpCheckAll">✅ 전체 채점</button>
         <button class="cp-btn" id="cpClearDrafts">🧹 답안 지우기</button>
         <span class="cp-stat">암기 ${done} / 12</span>
