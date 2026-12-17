@@ -3578,7 +3578,10 @@ function render() {
 
     $("doneLabel").textContent = `${curSubj.name} · ${activeSet}차 채점 결과`;
     $("doneScore").textContent = `${okCnt} / ${all.length}`;
-    $("doneSub").textContent = badCnt > 0 ? `맞힌 문제 ${okCnt}개 · 틀린 문제 ${badCnt}개` : `${all.length}문제 전부 맞히셨어요! 완벽해요 🎉`;
+    const skippedCnt = all.length - solvedCnt;
+    $("doneSub").textContent = badCnt > 0
+      ? `맞힌 문제 ${okCnt}개 · 틀린 문제 ${badCnt}개` + (skippedCnt > 0 ? ` · 안 푼 문제 ${skippedCnt}개` : "")
+      : (skippedCnt > 0 ? `맞힌 문제 ${okCnt}개 · 안 푼 문제 ${skippedCnt}개` : `${all.length}문제 전부 맞히셨어요! 완벽해요 🎉`);
     $("retryWrongBtn").style.display = badCnt > 0 ? "inline-block" : "none";
     if (keys.length > 1) {
       $("switchSetBtn").style.display = "inline-block";
